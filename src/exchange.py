@@ -1,8 +1,9 @@
 from datetime import datetime
 from enum import Enum
-from webservice import OpenExchangeRates, PrivateDomain
+from webservice import FreeExchangeRates, OpenExchangeRates
 
 import json
+import math
 import os
 import re
 import unicodedata
@@ -56,7 +57,7 @@ class ExchangeRates():
         self.default_cur_in = self.in_cur_fallback
         self.default_curs_out = self.out_cur_fallback.split()
 
-        self.cheap_service = PrivateDomain(self.plugin)
+        self.cheap_service = FreeExchangeRates(self.plugin)
         self.expensive_service = OpenExchangeRates(self.plugin, app_id)
         self.update_freq = update_freq
         self._file_path = os.path.join(path, 'rates.json')
@@ -84,6 +85,8 @@ class ExchangeRates():
         return bool(self._currencies)
 
     def shouldUpdate(self):
+        if self.last_update is None:
+            return True
         time_diff = datetime.now() - self.last_update
         if self.update_freq.value == UpdateFreq.HOURLY.value:
             return time_diff.total_seconds() >= 3600
@@ -102,29 +105,16 @@ class ExchangeRates():
 
     def update(self):
         try:
-            age = None
             try:
-                self._currencies, update_time = self.cheap_service.load_from_url()
+                self._currencies, _ = self.cheap_service.load_from_url()
                 self.last_update = datetime.now()
-                age = self.last_update - datetime.fromtimestamp(update_time)
             except Exception as e:
                 self.plugin.logger.info(
-                    'cache server has returned error. Requesting from main API')
+                    'Free exchange-rate service returned an error. Requesting from main API')
                 self.plugin.logger.error(e)
-                if not self.has_custom_app_id():
+                if not self.has_custom_app_id(e):
                     return False
-                self._currencies, update_time = self.expensive_service.load_from_url()
-                self.last_update = datetime.now()
-
-            # `age` stays None when the cache server failed and we already fell
-            # back to the paid API. Reading it unconditionally used to raise
-            # NameError here and throw away the rates we had just fetched.
-            if age is not None and age.total_seconds() > 3600 * 2:
-                self.plugin.logger.info(
-                    'cache server is more than 2 hours old. Requesting from main API')
-                if not self.has_custom_app_id():
-                    return False
-                self._currencies, update_time = self.expensive_service.load_from_url()
+                self._currencies, _ = self.expensive_service.load_from_url()
                 self.last_update = datetime.now()
 
             self.save_to_file()
@@ -135,22 +125,47 @@ class ExchangeRates():
             self.error = e
             return False
 
-    def has_custom_app_id(self):
+    def has_custom_app_id(self, service_error):
         if self.expensive_service.app_id:
             return True
         self.plugin.logger.error(
             'No OpenExchangeRates App ID declared in the configuration file.')
-        self.error = Exception(
-            'The cache has failed. More information (and a fix) are available in the Currency plugin configuration file.')
+        self.error = RuntimeError(
+            'Free exchange-rate service failed: {}. Configure an OpenExchangeRates '
+            'App ID as an optional fallback.'.format(service_error))
         return False
 
     def load_from_file(self):
         with open(self._file_path, 'r', encoding='utf-8') as f:
             data = json.load(f)
 
-        self.last_update = datetime.strptime(
-            data['last_update'], '%Y-%m-%dT%H:%M:%S')
-        self._currencies = data['rates']
+        if not isinstance(data, dict):
+            raise ValueError('Cached exchange-rate data is not an object')
+
+        last_update = data.get('last_update')
+        rates = data.get('rates')
+        if not isinstance(last_update, str) or not isinstance(rates, dict):
+            raise ValueError('Cached exchange-rate data has an invalid format')
+
+        normalized_rates = {}
+        for code, details in rates.items():
+            normalized_code = normalize_code(code)
+            if not normalized_code or not isinstance(details, dict):
+                continue
+            price = details.get('price')
+            name = details.get('name', normalized_code)
+            if (isinstance(price, (int, float)) and
+                    not isinstance(price, bool) and
+                    math.isfinite(float(price)) and float(price) > 0):
+                normalized_rates[normalized_code] = {
+                    'name': str(name),
+                    'price': float(price)
+                }
+        if not normalized_rates:
+            raise ValueError('Cached exchange-rate data contains no usable rates')
+
+        self.last_update = datetime.strptime(last_update, '%Y-%m-%dT%H:%M:%S')
+        self._currencies = normalized_rates
 
     def save_to_file(self):
         data = {
@@ -168,14 +183,19 @@ class ExchangeRates():
         elif code in self._aliases:
             return self.rate(self._aliases[code])
         else:
-            return self._currencies[code]['price']
+            try:
+                return self._currencies[code]['price']
+            except KeyError:
+                raise CurrencyError(code)
 
     def name(self, code):
         code = normalize_code(code)
         if code in self._aliases:
             return self.name(self._aliases[code])
-        else:
+        try:
             return self._currencies[code]['name']
+        except KeyError:
+            return code
 
     def knows(self, code):
         return code in self._currencies or code in self._aliases

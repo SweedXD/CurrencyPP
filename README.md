@@ -8,7 +8,7 @@ This is a community-maintained fork of the original [CurrencyPP](https://github.
 This version addresses the most critical bug preventing users from configuring the plugin.
 
 *   ✅ **Fixed Broken Settings UI:** The main achievement of this fork is a completely repaired settings page. All configuration options (API Key, default currencies, aliases, etc.) are now fully visible and editable within the Flow Launcher settings window.
-> 🔄 **Restart Required:** Right-click the Flow Launcher tray icon, choose **Exit**, and reopen the app for changes to take effect.
+> 🔄 **Live Settings:** Configuration changes are applied when Flow Launcher sends a settings update. Flow Launcher does not need to be restarted for these settings.
 
 ## 🚀 Installation
 ### 📦 Install from Flow Launcher Plugin Store
@@ -22,7 +22,7 @@ That’s it — the plugin will be installed and ready to use instantly 🎉
 
 ### 🛠 Manual Installation
 
-1.  Go to the [**Releases**](https://github.com/YOUR_USERNAME/YOUR_REPOSITORY/releases) page of this repository.
+1.  Go to the [**Releases**](https://github.com/SweedXD/CurrencyPP/releases) page of this repository.
 2.  Download the latest `.zip` file.
 3.  Unzip the contents into your Flow Launcher's plugins directory (`%APPDATA%\FlowLauncher\Settings\Plugins`).
 4.  Restart Flow Launcher.
@@ -52,14 +52,14 @@ The core currency conversion functionality remains the same.
 
 ## ⚙️ Configuration
 
-You can configure the plugin from the Flow Launcher settings window. **Remember to restart Flow Launcher after making changes.**
+You can configure the plugin from the Flow Launcher settings window. Configuration changes are reloaded automatically.
 
 | Setting                       | Description                                                                                                                                                          |
 | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Update Frequency**          | How often the plugin should fetch new rates. "Daily" is recommended for most users.                                                                                  |
 | **Default input currency**    | The currency code (e.g., `USD`) to use when you use Simple Conversion, etc.                                                                                          |
 | **Default output currencies** | A space-separated list of currency codes (e.g., `USD EUR JPY`) to show as results when no destination currency is specified in the query.                            |
-| **OpenExchangeRates App ID**  | App ID for OpenExchangeRates, used if the cache fails. (untested)                                                                                                    |
+| **OpenExchangeRates App ID**  | Optional fallback App ID, used only if the free exchange-rate service is unavailable.                                                                                |
 | **Separator**                 | Source-to-destination separators (whitespace-separated). Examples include `to`, `in`, `:` and `.`                                                                    |
 | **Destination Separator**     | Separators used between multiple destination currencies (whitespace-separated). Examples include `and`, `&`, and `,`                                                 |
 | **Aliases**                   | Define custom aliases for currencies, one per line. Use the format `CODE = symbol` (space-separated). **Example:** `USD = $ dollar dollars bucks` `EUR = euro euros` |
@@ -74,3 +74,4 @@ The original Currency++ plugin includes advanced functionality for math operatio
 
 *   Original updated plugin created by **@LeLocTai**.
 *   This updated version was created by **@SweedXD**.
+*   Current exchange rates provided by [ExchangeRate-API](https://www.exchangerate-api.com/).

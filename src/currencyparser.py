@@ -31,7 +31,7 @@ import operator
 
 class ParserProperties(object):
 
-    to_keywords = ['to', 'in', ':']
+    to_keywords = ['to', 'in', ':', '.']
     sep_keywords = [',', '&', 'and']
 
     def __init__(self):
@@ -51,7 +51,7 @@ def make_parser(properties):
     lparen = lexeme(string('('))
     rparen = lexeme(string(')'))
 
-    math_symbols = '+-/*^(),&:'
+    math_symbols = '+-/*^(),&:.'
 
     def to_parser():
         return alt(*[s(keyword) for keyword in properties.to_keywords])

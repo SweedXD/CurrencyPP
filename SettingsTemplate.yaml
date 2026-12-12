@@ -16,7 +16,7 @@ body:
       name: app_id
       label: "OpenExchangeRates App ID:"
       defaultValue: ""
-      description: "OpenExchangeRates App ID (used if cache fails)"
+      description: "Optional OpenExchangeRates App ID, used only if the free rate service is unavailable"
   - type: dropdown
     attributes:
       name: update_freq
