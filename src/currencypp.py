@@ -205,6 +205,7 @@ class CurrencyPP(Flox):
             update_subtitle = 'Last updated at ' + self.broker.last_update.isoformat()
         else:
             update_subtitle = 'Exchange rates have never been loaded'
+        update_subtitle += ' - Rates by ExchangeRate-API'
         self.add_item(
             'Update Currency',
             update_subtitle,

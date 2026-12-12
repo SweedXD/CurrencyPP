@@ -3,9 +3,9 @@ import urllib.request as request
 import json
 
 
-class PrivateDomain():
+class FreeExchangeRates():
 
-    url = 'https://arthurvedana.com/currency/latest.json'
+    url = 'https://open.er-api.com/v6/latest/USD'
 
     def __init__(self, plugin):
         self.plugin = plugin
@@ -14,16 +14,22 @@ class PrivateDomain():
         return self.url
 
     def load_from_url(self):
-        self.plugin.logger.info("loading from cache server...")
+        self.plugin.logger.info("loading from free exchange-rate service...")
         opener = request.build_opener()
         opener.addheaders = [("User-agent", "Mozilla/5.0")]
 
         requestURL = self.build_request()
 
-        with opener.open(requestURL) as conn:
+        with opener.open(requestURL, timeout=10) as conn:
             response = conn.read()
 
         data = json.loads(response)
+        if data.get('result') != 'success':
+            raise ValueError(
+                'Exchange-rate service returned {}'.format(data.get('result', 'an invalid response')))
+        if data.get('base_code') != 'USD' or not isinstance(data.get('rates'), dict):
+            raise ValueError('Exchange-rate service returned invalid USD rates')
+
         rates = data['rates']
 
         currencies = {}
@@ -34,7 +40,7 @@ class PrivateDomain():
             }
             currencies[rate] = private_rate
 
-        return currencies, data['timestamp']
+        return currencies, data['time_last_update_unix']
 
 
 class OpenExchangeRates():
@@ -57,7 +63,7 @@ class OpenExchangeRates():
 
         requestURL = self.build_request(params)
 
-        with opener.open(requestURL) as conn:
+        with opener.open(requestURL, timeout=10) as conn:
             response = conn.read()
 
         data = json.loads(response)

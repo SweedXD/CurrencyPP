@@ -59,7 +59,7 @@ You can configure the plugin from the Flow Launcher settings window. **Remember 
 | **Update Frequency**          | How often the plugin should fetch new rates. "Daily" is recommended for most users.                                                                                  |
 | **Default input currency**    | The currency code (e.g., `USD`) to use when you use Simple Conversion, etc.                                                                                          |
 | **Default output currencies** | A space-separated list of currency codes (e.g., `USD EUR JPY`) to show as results when no destination currency is specified in the query.                            |
-| **OpenExchangeRates App ID**  | App ID for OpenExchangeRates, used if the cache fails. (untested)                                                                                                    |
+| **OpenExchangeRates App ID**  | Optional fallback App ID, used only if the free exchange-rate service is unavailable.                                                                                |
 | **Separator**                 | Source-to-destination separators (whitespace-separated). Examples include `to`, `in`, `:` and `.`                                                                    |
 | **Destination Separator**     | Separators used between multiple destination currencies (whitespace-separated). Examples include `and`, `&`, and `,`                                                 |
 | **Aliases**                   | Define custom aliases for currencies, one per line. Use the format `CODE = symbol` (space-separated). **Example:** `USD = $ dollar dollars bucks` `EUR = euro euros` |
@@ -74,3 +74,4 @@ The original Currency++ plugin includes advanced functionality for math operatio
 
 *   Original updated plugin created by **@LeLocTai**.
 *   This updated version was created by **@SweedXD**.
+*   Current exchange rates provided by [ExchangeRate-API](https://www.exchangerate-api.com/).
