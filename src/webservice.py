@@ -1,6 +1,33 @@
 import urllib
 import urllib.request as request
 import json
+import math
+
+
+def validate_rates(data, expected_base=None):
+    if not isinstance(data, dict):
+        raise ValueError('Exchange-rate service returned invalid JSON')
+
+    if expected_base is not None:
+        if data.get('base_code') != expected_base:
+            raise ValueError('Exchange-rate service returned invalid {} base'.format(expected_base))
+
+    rates = data.get('rates')
+    if not isinstance(rates, dict):
+        raise ValueError('Exchange-rate service returned invalid rates')
+
+    currencies = {}
+    for code, price in rates.items():
+        if (not isinstance(code, str) or not code or
+                not isinstance(price, (int, float)) or isinstance(price, bool)):
+            continue
+        price = float(price)
+        if math.isfinite(price) and price > 0:
+            currencies[code.upper()] = {'name': code.upper(), 'price': price}
+
+    if not currencies:
+        raise ValueError('Exchange-rate service returned no usable rates')
+    return currencies
 
 
 class FreeExchangeRates():
@@ -30,15 +57,7 @@ class FreeExchangeRates():
         if data.get('base_code') != 'USD' or not isinstance(data.get('rates'), dict):
             raise ValueError('Exchange-rate service returned invalid USD rates')
 
-        rates = data['rates']
-
-        currencies = {}
-        for rate in rates:
-            private_rate = {
-                'name': rate,
-                'price': rates[rate]
-            }
-            currencies[rate] = private_rate
+        currencies = validate_rates(data, 'USD')
 
         return currencies, data['time_last_update_unix']
 
@@ -67,14 +86,8 @@ class OpenExchangeRates():
             response = conn.read()
 
         data = json.loads(response)
-        rates = data['rates']
-
-        currencies = {}
-        for rate in rates:
-            private_rate = {
-                'name': rate,
-                'price': rates[rate]
-            }
-            currencies[rate] = private_rate
+        if not isinstance(data, dict) or data.get('error'):
+            raise ValueError('OpenExchangeRates returned an invalid response')
+        currencies = validate_rates(data)
 
         return currencies, data['timestamp']

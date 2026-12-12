@@ -8,7 +8,7 @@ This is a community-maintained fork of the original [CurrencyPP](https://github.
 This version addresses the most critical bug preventing users from configuring the plugin.
 
 *   ✅ **Fixed Broken Settings UI:** The main achievement of this fork is a completely repaired settings page. All configuration options (API Key, default currencies, aliases, etc.) are now fully visible and editable within the Flow Launcher settings window.
-> 🔄 **Restart Required:** Right-click the Flow Launcher tray icon, choose **Exit**, and reopen the app for changes to take effect.
+> 🔄 **Live Settings:** Configuration changes are applied when Flow Launcher sends a settings update. Flow Launcher does not need to be restarted for these settings.
 
 ## 🚀 Installation
 ### 📦 Install from Flow Launcher Plugin Store
@@ -22,7 +22,7 @@ That’s it — the plugin will be installed and ready to use instantly 🎉
 
 ### 🛠 Manual Installation
 
-1.  Go to the [**Releases**](https://github.com/YOUR_USERNAME/YOUR_REPOSITORY/releases) page of this repository.
+1.  Go to the [**Releases**](https://github.com/SweedXD/CurrencyPP/releases) page of this repository.
 2.  Download the latest `.zip` file.
 3.  Unzip the contents into your Flow Launcher's plugins directory (`%APPDATA%\FlowLauncher\Settings\Plugins`).
 4.  Restart Flow Launcher.
@@ -52,7 +52,7 @@ The core currency conversion functionality remains the same.
 
 ## ⚙️ Configuration
 
-You can configure the plugin from the Flow Launcher settings window. **Remember to restart Flow Launcher after making changes.**
+You can configure the plugin from the Flow Launcher settings window. Configuration changes are reloaded automatically.
 
 | Setting                       | Description                                                                                                                                                          |
 | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
